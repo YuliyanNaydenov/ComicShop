@@ -1,0 +1,38 @@
+@model Publisher
+@{
+    ViewData["Title"] = "Изтрий издател";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-danger text-white fw-bold">
+                <i class="bi bi-exclamation-triangle me-2"></i>Потвърди изтриването
+            </div>
+            <div class="card-body">
+                <p>Сигурен ли си, че искаш да изтриеш издател <strong>@Model.Name</strong>?</p>
+                @if (Model.Comics.Any())
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        Този издател има <strong>@Model.Comics.Count</strong> комикса. Изтриването не е възможно.
+                    </div>
+                    <a asp-action="Index" class="btn btn-secondary">Назад</a>
+                }
+                else
+                {
+                    <form asp-action="Delete" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash me-1"></i>Изтрий
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">Откажи</a>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

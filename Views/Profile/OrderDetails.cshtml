@@ -1,0 +1,122 @@
+@model ComicShop.Models.Order
+@using ComicShop.Models
+@{
+    ViewData["Title"] = $"Поръчка #{Model.Id}";
+
+    var statusLabel = Model.Status switch
+    {
+        OrderStatus.Pending    => ("bg-warning text-dark", "Изчаква"),
+        OrderStatus.Processing => ("bg-info text-dark",    "Обработва се"),
+        OrderStatus.Shipped    => ("bg-primary",           "Изпратена"),
+        OrderStatus.Delivered  => ("bg-success",           "Доставена"),
+        OrderStatus.Cancelled  => ("bg-danger",            "Анулирана"),
+        _                      => ("bg-secondary",         Model.Status.ToString())
+    };
+}
+
+<div class="container py-4">
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Profile" asp-action="Index">Профил</a></li>
+            <li class="breadcrumb-item active">Поръчка #@Model.Id</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Поръчка <span class="text-muted">#@Model.Id</span></h2>
+        <span class="badge @statusLabel.Item1 fs-6">@statusLabel.Item2</span>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Продукти -->
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white fw-bold">Артикули</div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Комикс</th>
+                                <th class="text-center">Ед. цена</th>
+                                <th class="text-center">Бр.</th>
+                                <th class="text-end">Общо</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderItems)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            @if (!string.IsNullOrEmpty(item.Comic?.ImageUrl))
+                                            {
+                                                <img src="@item.Comic.ImageUrl"
+                                                     style="width:40px;height:56px;object-fit:cover"
+                                                     class="rounded" />
+                                            }
+                                            <div>
+                                                <a asp-controller="Comics" asp-action="Details"
+                                                   asp-route-id="@item.ComicId"
+                                                   class="fw-semibold text-dark text-decoration-none">
+                                                    @item.Comic?.Title
+                                                </a>
+                                                <p class="text-muted small mb-0">
+                                                    @item.Comic?.Publisher?.Name
+                                                    @if (item.Comic?.Format != null)
+                                                    {
+                                                        <span class="badge bg-secondary ms-1">@item.Comic.Format.Name</span>
+                                                    }
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center align-middle">€@item.UnitPrice.ToString("F2")</td>
+                                    <td class="text-center align-middle">@item.Quantity</td>
+                                    <td class="text-end align-middle fw-semibold">€@((item.UnitPrice * item.Quantity).ToString("F2"))</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold">Общо:</td>
+                                <td class="text-end fw-bold fs-5">€@Model.TotalAmount.ToString("F2")</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Информация за поръчката -->
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-dark text-white fw-bold">Детайли</div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <span class="text-muted small">Дата на поръчката</span><br />
+                        <strong>@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</strong>
+                    </p>
+                    <p class="mb-2">
+                        <span class="text-muted small">Адрес за доставка</span><br />
+                        <strong>@(string.IsNullOrEmpty(Model.ShippingAddress) ? "—" : Model.ShippingAddress)</strong>
+                    </p>
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <p class="mb-0">
+                            <span class="text-muted small">Бележки</span><br />
+                            <strong>@Model.Notes</strong>
+                        </p>
+                    }
+                </div>
+            </div>
+
+            <a asp-controller="Profile" asp-action="Index" class="btn btn-outline-dark w-100">
+                <i class="bi bi-arrow-left me-2"></i>Назад към профила
+            </a>
+        </div>
+
+    </div>
+</div>

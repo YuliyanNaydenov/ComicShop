@@ -1,0 +1,78 @@
+@model Order
+@{
+    ViewData["Title"] = $"Поръчка #{Model.Id}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">Поръчка #@Model.Id</h2>
+    <a asp-action="Index" class="btn btn-outline-dark"><i class="bi bi-arrow-left me-1"></i>Назад</a>
+</div>
+
+<div class="row">
+    <div class="col-md-5 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold">Информация</div>
+            <div class="card-body">
+                <p><strong>Потребител:</strong> @Model.User?.Email</p>
+                <p><strong>Дата:</strong> @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</p>
+                <p><strong>Адрес:</strong> @Model.ShippingAddress</p>
+                @if (!string.IsNullOrEmpty(Model.Notes))
+                {
+                    <p><strong>Бележки:</strong> @Model.Notes</p>
+                }
+                <p><strong>Общо:</strong> <span class="fw-bold">€@Model.TotalAmount.ToString("F2")</span></p>
+
+                <hr />
+                <form asp-action="UpdateStatus" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <label class="form-label fw-semibold">Промени статус</label>
+                    <div class="d-flex gap-2">
+                        <select name="status" class="form-select form-select-sm">
+                            @foreach (OrderStatus s in Enum.GetValues(typeof(OrderStatus)))
+                            {
+                                <option value="@s" selected="@(Model.Status == s)">@s</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-dark btn-sm">Запази</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold">Артикули</div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Комикс</th>
+                            <th class="text-center">Количество</th>
+                            <th class="text-end">Цена</th>
+                            <th class="text-end">Общо</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderItems)
+                        {
+                            <tr>
+                                <td>@item.Comic?.Title</td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="text-end">€@item.UnitPrice.ToString("F2")</td>
+                                <td class="text-end">€@((item.UnitPrice * item.Quantity).ToString("F2"))</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="fw-bold">
+                            <td colspan="3">Общо</td>
+                            <td class="text-end">€@Model.TotalAmount.ToString("F2")</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

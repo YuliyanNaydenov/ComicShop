@@ -1,0 +1,110 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "Кошница";
+}
+
+<div class="container py-4">
+    <h2 class="fw-bold mb-4"><i class="bi bi-cart3 me-2"></i>Моята кошница</h2>
+
+    @if (!Model.CartItems.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-cart-x display-1 text-muted"></i>
+            <h4 class="mt-3 text-muted">Кошницата е празна</h4>
+            <a asp-controller="Comics" asp-action="Index" class="btn btn-dark mt-3">
+                <i class="bi bi-grid me-2"></i>Разгледай каталога
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Комикс</th>
+                                    <th class="text-center">Цена</th>
+                                    <th class="text-center">Количество</th>
+                                    <th class="text-center">Общо</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.CartItems)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <img src="@(item.Comic.ImageUrl ?? "/images/no-cover.jpg")"
+                                                     style="width:50px;height:70px;object-fit:cover;" class="rounded" />
+                                                <div>
+                                                    <a asp-controller="Comics" asp-action="Details"
+                                                       asp-route-id="@item.ComicId" class="fw-bold text-dark text-decoration-none">
+                                                        @item.Comic.Title
+                                                    </a>
+                                                    <p class="text-muted small mb-0">@item.Comic.Publisher?.Name — @item.Comic.Format?.Name</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center align-middle">
+                                            €@item.Comic.CurrentPrice.ToString("F2")
+                                        </td>
+                                        <td class="text-center align-middle" style="width:140px">
+                                            <form asp-action="UpdateQuantity" method="post" class="d-flex gap-1 justify-content-center">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="cartItemId" value="@item.Id" />
+                                                <input type="number" name="quantity" value="@item.Quantity" min="1"
+                                                       max="99" class="form-control form-control-sm text-center"
+                                                       style="width:60px" onchange="this.form.submit()" />
+                                            </form>
+                                        </td>
+                                        <td class="text-center align-middle fw-bold">
+                                            €@((item.Comic.CurrentPrice * item.Quantity).ToString("F2"))
+                                        </td>
+                                        <td class="text-center align-middle">
+                                            <form asp-action="Remove" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="cartItemId" value="@item.Id" />
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-dark text-white fw-bold">Обобщение</div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Артикули (@Model.ItemCount)</span>
+                            <span>€@Model.Total.ToString("F2")</span>
+                        </div>
+                        <hr />
+                        <div class="d-flex justify-content-between fw-bold fs-5">
+                            <span>Общо</span>
+                            <span>€@Model.Total.ToString("F2")</span>
+                        </div>
+                        <a asp-controller="Order" asp-action="Checkout"
+                           class="btn btn-danger w-100 mt-3">
+                            <i class="bi bi-credit-card me-2"></i>Поръчай
+                        </a>
+                        <a asp-controller="Comics" asp-action="Index"
+                           class="btn btn-outline-dark w-100 mt-2">
+                            <i class="bi bi-arrow-left me-2"></i>Продължи пазаруването
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

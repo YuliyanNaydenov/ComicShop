@@ -1,0 +1,132 @@
+@model IEnumerable<Comic>
+@{
+    ViewData["Title"] = "Управление на комикси";
+    var search      = ViewBag.Search as string ?? "";
+    var stockFilter = ViewBag.Stock  as string ?? "";
+    var sort        = ViewBag.Sort   as string ?? "";
+    var nextSort    = sort == "title_asc" ? "title_desc" : "title_asc";
+    var sortIcon    = sort == "title_asc" ? "bi-sort-alpha-down-alt" : "bi-sort-alpha-down";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">Комикси <span class="text-muted fs-5 fw-normal">(@Model.Count())</span></h2>
+    <a asp-action="Create" class="btn btn-dark">
+        <i class="bi bi-plus-lg me-1"></i>Добави комикс
+    </a>
+</div>
+
+<!-- Филтри -->
+<form method="get" asp-action="Index" class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small text-muted mb-1">Търсене</label>
+                <input type="text" name="search" value="@search" class="form-control form-control-sm"
+                       placeholder="Заглавие..." />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Издател</label>
+                <select name="publisherId" asp-items="ViewBag.Publishers" class="form-select form-select-sm">
+                    <option value="">— Всички —</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Формат</label>
+                <select name="formatId" asp-items="ViewBag.Formats" class="form-select form-select-sm">
+                    <option value="">— Всички —</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Наличност</label>
+                <select name="stock" class="form-select form-select-sm">
+                    <option value="" selected="@(stockFilter == "")">— Всички —</option>
+                    <option value="instock" selected="@(stockFilter == "instock")">В наличност</option>
+                    <option value="outofstock" selected="@(stockFilter == "outofstock")">Изчерпани</option>
+                    <option value="sale" selected="@(stockFilter == "sale")">На намаление</option>
+                </select>
+            </div>
+            <div class="col-md-1 d-flex gap-1">
+                <button type="submit" class="btn btn-dark btn-sm w-100">
+                    <i class="bi bi-search"></i>
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm w-100" title="Изчисти">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>
+                        <a asp-action="Index"
+                           asp-route-search="@search"
+                           asp-route-publisherId="@ViewBag.PublisherId"
+                           asp-route-formatId="@ViewBag.FormatId"
+                           asp-route-stock="@stockFilter"
+                           asp-route-sort="@nextSort"
+                           class="text-white text-decoration-none">
+                            Заглавие <i class="bi @sortIcon ms-1"></i>
+                        </a>
+                    </th>
+                    <th>Издател</th>
+                    <th>Формат</th>
+                    <th class="text-center">Цена</th>
+                    <th class="text-center">Наличност</th>
+                    <th class="text-center">Sale</th>
+                    <th class="text-center">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox fs-4 d-block mb-2"></i>
+                            Няма намерени комикси
+                        </td>
+                    </tr>
+                }
+                @foreach (var comic in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@comic.Title</td>
+                        <td>@comic.Publisher?.Name</td>
+                        <td><span class="badge bg-secondary">@comic.Format?.Name</span></td>
+                        <td class="text-center">€@comic.Price.ToString("F2")</td>
+                        <td class="text-center">
+                            @if (comic.IsInStock)
+                            {
+                                <span class="text-success fw-semibold">@comic.Stock</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Изчерпан</span>
+                            }
+                        </td>
+                        <td class="text-center">
+                            @if (comic.IsOnSale)
+                            {
+                                <i class="bi bi-tag-fill text-danger"></i>
+                            }
+                        </td>
+                        <td class="text-center">
+                            <a asp-action="Edit" asp-route-id="@comic.Id"
+                               class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@comic.Id"
+                               class="btn btn-outline-danger btn-sm ms-1">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

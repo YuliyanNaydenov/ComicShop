@@ -1,0 +1,72 @@
+/* =====================
+   Comic Shop - site.css
+   ===================== */
+
+/* Hero Banner */
+.hero-banner {
+    background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)),
+                url('/images/banner.jpeg') center 35% / cover no-repeat;
+    padding: 100px 0;
+}
+
+/* Comic cover wrapper — padding-bottom trick за 2:3 ratio (работи навсякъде) */
+.comic-cover-wrapper {
+    position: relative;
+    width: 100%;
+    padding-bottom: 150%; /* height = 1.5 * width = 2:3 portrait */
+    background: #1a1a2e;
+    overflow: hidden;
+}
+
+.comic-cover-wrapper img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.comic-cover-placeholder {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.3);
+    font-size: 0.75rem;
+    text-align: center;
+    padding: 1rem;
+}
+
+.comic-cover-placeholder i {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+/* Comic card hover effect */
+.comic-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.comic-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15) !important;
+}
+
+/* Star rating */
+.bi-star-fill { color: #ffc107; }
+.bi-star      { color: #ccc; }
+
+/* Admin sidebar active link */
+.sidebar .nav-link:hover {
+    background: rgba(255,255,255,0.1);
+    border-radius: 6px;
+}
+
+/* Badges in navbar */
+.navbar .badge {
+    font-size: 0.7rem;
+}

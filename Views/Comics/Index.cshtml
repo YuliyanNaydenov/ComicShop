@@ -1,0 +1,135 @@
+@model ComicCatalogViewModel
+@{
+    ViewData["Title"] = "Каталог";
+}
+
+<div class="container py-4">
+    <h2 class="fw-bold mb-4">Каталог с комикси</h2>
+
+    <div class="row">
+        <!-- Filters sidebar -->
+        <div class="col-md-3 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white fw-bold">
+                    <i class="bi bi-funnel me-2"></i>Филтри
+                </div>
+                <div class="card-body">
+                    <form asp-action="Index" method="get">
+                        <!-- Search -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Търсене</label>
+                            <input type="text" name="searchTerm" class="form-control form-control-sm"
+                                   value="@Model.SearchTerm" placeholder="Заглавие или серия..." />
+                        </div>
+
+                        <!-- Publisher -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Издател</label>
+                            <select name="publisherId" class="form-select form-select-sm">
+                                <option value="">— Всички —</option>
+                                @foreach (var p in Model.Publishers)
+                                {
+                                    <option value="@p.Id" selected="@(Model.PublisherId == p.Id)">@p.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Format -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Формат</label>
+                            <select name="formatId" class="form-select form-select-sm">
+                                <option value="">— Всички —</option>
+                                @foreach (var f in Model.Formats)
+                                {
+                                    <option value="@f.Id" selected="@(Model.FormatId == f.Id)">@f.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Genre -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Жанр</label>
+                            <select name="genreId" class="form-select form-select-sm">
+                                <option value="">— Всички —</option>
+                                @foreach (var g in Model.Genres)
+                                {
+                                    <option value="@g.Id" selected="@(Model.GenreId == g.Id)">@g.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Price range -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Цена (€)</label>
+                            <div class="d-flex gap-2">
+                                <input type="number" name="minPrice" class="form-control form-control-sm"
+                                       placeholder="Мин" value="@Model.MinPrice" min="0" step="0.01" />
+                                <input type="number" name="maxPrice" class="form-control form-control-sm"
+                                       placeholder="Макс" value="@Model.MaxPrice" min="0" step="0.01" />
+                            </div>
+                        </div>
+
+                        <!-- On sale -->
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" name="onSaleOnly" value="true" class="form-check-input"
+                                   id="onSaleOnly" @(Model.OnSaleOnly ? "checked" : "") />
+                            <label class="form-check-label" for="onSaleOnly">Само намаления</label>
+                        </div>
+
+                        <button type="submit" class="btn btn-dark btn-sm w-100">
+                            <i class="bi bi-search me-1"></i>Търси
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-sm w-100 mt-2">
+                            <i class="bi bi-x me-1"></i>Изчисти
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comics grid -->
+        <div class="col-md-9">
+            @if (!Model.Comics.Any())
+            {
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>Няма намерени комикси по зададените критерии.
+                </div>
+            }
+            else
+            {
+                <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+                    @foreach (var comic in Model.Comics)
+                    {
+                        <div class="col">
+                            @await Html.PartialAsync("_ComicCard", comic)
+                        </div>
+                    }
+                </div>
+
+                <!-- Pagination -->
+                @if (Model.TotalPages > 1)
+                {
+                    <nav class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            @for (int i = 1; i <= Model.TotalPages; i++)
+                            {
+                                <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-page="@i"
+                                       asp-route-searchTerm="@Model.SearchTerm"
+                                       asp-route-publisherId="@Model.PublisherId"
+                                       asp-route-formatId="@Model.FormatId"
+                                       asp-route-genreId="@Model.GenreId"
+                                       asp-route-minPrice="@Model.MinPrice"
+                                       asp-route-maxPrice="@Model.MaxPrice"
+                                       asp-route-onSaleOnly="@Model.OnSaleOnly">@i</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            }
+        </div>
+    </div>
+</div>

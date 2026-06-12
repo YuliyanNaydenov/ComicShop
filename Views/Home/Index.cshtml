@@ -1,0 +1,73 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Начало";
+}
+
+<!-- Hero Banner -->
+<div class="hero-banner text-white text-center py-5 mb-5">
+    <div class="container">
+        <h1 class="display-4 fw-bold">Comic Shop</h1>
+        <p class="lead">Твоят онлайн магазин за комикси — Marvel, DC, Image и още</p>
+        <a asp-controller="Comics" asp-action="Index" class="btn btn-danger btn-lg">
+            <i class="bi bi-grid me-2"></i>Разгледай каталога
+        </a>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- Publishers -->
+    @if (Model.Publishers.Any())
+    {
+        <section class="mb-5">
+            <h4 class="fw-bold mb-3">Издатели</h4>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var publisher in Model.Publishers)
+                {
+                    <a asp-controller="Comics" asp-action="Index" asp-route-publisherId="@publisher.Id"
+                       class="btn btn-outline-dark">@publisher.Name</a>
+                }
+            </div>
+        </section>
+    }
+
+    <!-- On Sale -->
+    @if (Model.OnSale.Any())
+    {
+        <section class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0"><span class="text-danger">SALE</span> — Намаления</h4>
+                <a asp-controller="Comics" asp-action="Index" asp-route-onSaleOnly="true"
+                   class="btn btn-outline-danger btn-sm">Виж всички</a>
+            </div>
+            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3">
+                @foreach (var comic in Model.OnSale)
+                {
+                    <div class="col">
+                        @await Html.PartialAsync("_ComicCard", comic)
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    <!-- New Arrivals -->
+    @if (Model.NewArrivals.Any())
+    {
+        <section class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0">Нови постъпления</h4>
+                <a asp-controller="Comics" asp-action="Index" class="btn btn-outline-dark btn-sm">Виж всички</a>
+            </div>
+            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3">
+                @foreach (var comic in Model.NewArrivals)
+                {
+                    <div class="col">
+                        @await Html.PartialAsync("_ComicCard", comic)
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+</div>
